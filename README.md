@@ -1,4 +1,4 @@
-# ui-for-yt-dlp
+# ui-for-yt-dlp_zh-tw
 
 一套以 PowerShell 打造、輕量的 [yt-dlp](https://github.com/yt-dlp/yt-dlp) 圖形化介面。將最常用的下載選項包裝成簡單的視窗介面，讓你不需要碰命令列也能輕鬆下載音訊或影片。
 
