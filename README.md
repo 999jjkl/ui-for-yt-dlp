@@ -116,4 +116,6 @@
 
    -yt-dlp — 本介面所包裝的強大下載工具。
 
-GUI USE AI ;p
+
+*GUI USE AI ;p
+*dl_ost.ps1 no gui and i give up 
