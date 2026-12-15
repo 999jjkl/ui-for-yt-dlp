@@ -1,4 +1,4 @@
-﻿Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 # --- 檢查 yt-dlp ---
@@ -41,50 +41,17 @@ $cmbFormat.Location = New-Object System.Drawing.Point(225, 17)
 $cmbFormat.Size = New-Object System.Drawing.Size(80, 20)
 $cmbFormat.DropDownStyle = "DropDownList"
 
-# 音訊 / 影片專用選項面板
-$pnlAudio = New-Object System.Windows.Forms.Panel
-$pnlAudio.Location = New-Object System.Drawing.Point(15, 50)
-$pnlAudio.Size = New-Object System.Drawing.Size(480, 30)
-
-$lblAudioQuality = New-Object System.Windows.Forms.Label
-$lblAudioQuality.Location = New-Object System.Drawing.Point(0, 5)
-$lblAudioQuality.Size = New-Object System.Drawing.Size(80, 20)
-$lblAudioQuality.Text = "音訊品質："
-$cmbAudioFormat = New-Object System.Windows.Forms.ComboBox
-$cmbAudioFormat.Location = New-Object System.Drawing.Point(80, 2)
-$cmbAudioFormat.Size = New-Object System.Drawing.Size(80, 20)
-$cmbAudioFormat.DropDownStyle = "DropDownList"
-$cmbAudioFormat.Items.AddRange(@("flac", "wav", "mp3"))
-$cmbAudioFormat.SelectedIndex = 0
-$pnlAudio.Controls.AddRange(@($lblAudioQuality, $cmbAudioFormat))
-
-$pnlVideo = New-Object System.Windows.Forms.Panel
-$pnlVideo.Location = New-Object System.Drawing.Point(15, 50)
-$pnlVideo.Size = New-Object System.Drawing.Size(480, 55)
-$pnlVideo.Visible = $false
-
-$lblContainer = New-Object System.Windows.Forms.Label
-$lblContainer.Location = New-Object System.Drawing.Point(0, 5)
-$lblContainer.Size = New-Object System.Drawing.Size(50, 20)
-$lblContainer.Text = "容器："
-$cmbContainer = New-Object System.Windows.Forms.ComboBox
-$cmbContainer.Location = New-Object System.Drawing.Point(50, 2)
-$cmbContainer.Size = New-Object System.Drawing.Size(80, 20)
-$cmbContainer.DropDownStyle = "DropDownList"
-$cmbContainer.Items.AddRange(@("mp4", "mkv", "webm", "avi", "wmv", "mov"))
-$cmbContainer.SelectedIndex = 0
-
+# 字幕選項（僅影片模式顯示）
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Location = New-Object System.Drawing.Point(145, 5)
-$lblSub.Size = New-Object System.Drawing.Size(60, 20)
-$lblSub.Text = "字幕："
+$lblSub.Location = New-Object System.Drawing.Point(15, 55)
+$lblSub.Size = New-Object System.Drawing.Size(80, 20)
+$lblSub.Text = "字幕語言："
+$lblSub.Visible = $false
 $txtSub = New-Object System.Windows.Forms.TextBox
-$txtSub.Location = New-Object System.Drawing.Point(205, 2)
-$txtSub.Size = New-Object System.Drawing.Size(120, 20)
+$txtSub.Location = New-Object System.Drawing.Point(100, 52)
+$txtSub.Size = New-Object System.Drawing.Size(200, 20)
 $txtSub.Text = "zh-Hant,en"
-$pnlVideo.Controls.AddRange(@($lblContainer, $cmbContainer, $lblSub, $txtSub))
-
-$form.Controls.AddRange(@($pnlAudio, $pnlVideo))
+$txtSub.Visible = $false
 
 # 網址
 $lblURL = New-Object System.Windows.Forms.Label
@@ -98,16 +65,16 @@ $txtURL.Size = New-Object System.Drawing.Size(390, 20)
 # 多執行緒
 $lblThreads = New-Object System.Windows.Forms.Label
 $lblThreads.Location = New-Object System.Drawing.Point(15, 140)
-$lblThreads.Size = New-Object System.Drawing.Size(100, 20)
-$lblThreads.Text = "同時下載數："
+$lblThreads.Size = New-Object System.Drawing.Size(120, 20)
+$lblThreads.Text = "同時下載片段數："
 $numThreads = New-Object System.Windows.Forms.NumericUpDown
-$numThreads.Location = New-Object System.Drawing.Point(115, 137)
+$numThreads.Location = New-Object System.Drawing.Point(135, 137)
 $numThreads.Size = New-Object System.Drawing.Size(60, 20)
 $numThreads.Minimum = 0
 $numThreads.Maximum = 16
 $numThreads.Value = 0
 $lblThreadsNote = New-Object System.Windows.Forms.Label
-$lblThreadsNote.Location = New-Object System.Drawing.Point(180, 140)
+$lblThreadsNote.Location = New-Object System.Drawing.Point(200, 140)
 $lblThreadsNote.Size = New-Object System.Drawing.Size(200, 20)
 $lblThreadsNote.Text = "(0 = 單線程，建議 4~8)"
 
@@ -128,23 +95,29 @@ $chkDirectWrite.Location = New-Object System.Drawing.Point(15, 195)
 $chkDirectWrite.Size = New-Object System.Drawing.Size(180, 20)
 $chkDirectWrite.Text = "使用直接寫入模式"
 
+$chkArchive = New-Object System.Windows.Forms.CheckBox
+$chkArchive.Location = New-Object System.Drawing.Point(15, 220)
+$chkArchive.Size = New-Object System.Drawing.Size(300, 20)
+$chkArchive.Text = "略過已下載項目（使用 downloaded.txt）"
+$chkArchive.Checked = $true
+
 # 開始按鈕
 $btnDownload = New-Object System.Windows.Forms.Button
-$btnDownload.Location = New-Object System.Drawing.Point(15, 230)
+$btnDownload.Location = New-Object System.Drawing.Point(15, 250)
 $btnDownload.Size = New-Object System.Drawing.Size(100, 30)
 $btnDownload.Text = "開始下載"
 
 # 停止按鈕
 $btnStop = New-Object System.Windows.Forms.Button
-$btnStop.Location = New-Object System.Drawing.Point(130, 230)
+$btnStop.Location = New-Object System.Drawing.Point(130, 250)
 $btnStop.Size = New-Object System.Drawing.Size(100, 30)
 $btnStop.Text = "停止下載"
 $btnStop.Enabled = $false
 
 # 輸出記錄區
 $txtLog = New-Object System.Windows.Forms.TextBox
-$txtLog.Location = New-Object System.Drawing.Point(15, 270)
-$txtLog.Size = New-Object System.Drawing.Size(475, 200)
+$txtLog.Location = New-Object System.Drawing.Point(15, 290)
+$txtLog.Size = New-Object System.Drawing.Size(475, 210)
 $txtLog.Multiline = $true
 $txtLog.ScrollBars = "Vertical"
 $txtLog.ReadOnly = $true
@@ -152,9 +125,10 @@ $txtLog.ReadOnly = $true
 # 加入表單
 $form.Controls.AddRange(@(
     $lblMode, $cmbMode, $lblFormat, $cmbFormat,
+    $lblSub, $txtSub,
     $lblURL, $txtURL,
     $lblThreads, $numThreads, $lblThreadsNote,
-    $chkSSL, $chkEmbed, $chkDirectWrite,
+    $chkSSL, $chkEmbed, $chkDirectWrite, $chkArchive,
     $btnDownload, $btnStop, $txtLog
 ))
 
@@ -164,17 +138,46 @@ $cmbMode.Add_SelectedIndexChanged({
         $cmbFormat.Items.Clear()
         $cmbFormat.Items.AddRange(@("flac", "wav", "mp3"))
         $cmbFormat.SelectedIndex = 0
-        $pnlAudio.Visible = $true
-        $pnlVideo.Visible = $false
+        $lblSub.Visible = $false
+        $txtSub.Visible = $false
     } else {
         $cmbFormat.Items.Clear()
         $cmbFormat.Items.AddRange(@("mp4", "mkv", "webm", "avi", "wmv", "mov"))
         $cmbFormat.SelectedIndex = 0
-        $pnlAudio.Visible = $false
-        $pnlVideo.Visible = $true
+        $lblSub.Visible = $true
+        $txtSub.Visible = $true
     }
 })
 $cmbMode.SelectedIndex = 0   # 預設音訊
+
+# --- 輔助函式 ---
+function Stop-YtDlpProcess {
+    param([System.Diagnostics.Process]$Process)
+    if ($null -eq $Process) { return }
+    try {
+        if (-not $Process.HasExited) {
+            $taskkill = Get-Command taskkill.exe -ErrorAction SilentlyContinue
+            if ($taskkill) {
+                Start-Process -FilePath $taskkill.Source -ArgumentList "/PID $($Process.Id) /T /F" -WindowStyle Hidden -Wait -ErrorAction SilentlyContinue
+            }
+            if (-not $Process.HasExited) { $Process.Kill() }
+            $Process.WaitForExit(3000) | Out-Null
+        }
+    } catch {
+        try { if (-not $Process.HasExited) { $Process.Kill() } } catch { }
+    }
+}
+
+function Clear-YtDlpEvents {
+    foreach ($ev in @($global:outEvent, $global:errEvent)) {
+        if ($null -ne $ev) {
+            try { Unregister-Event -SubscriptionId $ev.Id -ErrorAction SilentlyContinue } catch { }
+            try { Remove-Job -Id $ev.Id -Force -ErrorAction SilentlyContinue } catch { }
+        }
+    }
+    $global:outEvent = $null
+    $global:errEvent = $null
+}
 
 # --- 全域變數 ---
 $timer = New-Object System.Windows.Forms.Timer
@@ -182,6 +185,10 @@ $timer.Interval = 100
 $global:downloadProcess = $null
 $global:logQueue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
 $global:processExited = $false
+$global:exitTicksRemaining = 0
+$global:detectedExitCode = $null
+$global:outEvent = $null
+$global:errEvent = $null
 
 # 計時器事件：讀取輸出 + 檢查進程結束
 $timer.Add_Tick({
@@ -193,22 +200,32 @@ $timer.Add_Tick({
     }
 
     # 檢查下載是否完成（自然結束）
-    if ($global:downloadProcess -ne $null -and !$global:processExited) {
-        if ($global:downloadProcess.HasExited) {
+    if ($global:downloadProcess -ne $null) {
+        if (-not $global:processExited -and $global:downloadProcess.HasExited) {
             $global:processExited = $true
-            $exitCode = $global:downloadProcess.ExitCode
-            if ($exitCode -eq 0) {
-                $txtLog.AppendText("`r`n全部成功下載！完成！`r`n")
-            } else {
-                $txtLog.AppendText("`r`n部分影片因錯誤跳過（結束代碼：$exitCode），其餘檔案已儲存。完成！`r`n")
+            $global:detectedExitCode = $global:downloadProcess.ExitCode
+            # 多等幾個 tick，讓非同步輸出的最後幾行先進入佇列
+            $global:exitTicksRemaining = 3
+        }
+        if ($global:processExited) {
+            $global:exitTicksRemaining--
+            if ($global:exitTicksRemaining -le 0) {
+                $exitCode = $global:detectedExitCode
+                if ($exitCode -eq 0) {
+                    $txtLog.AppendText("`r`n全部成功下載！完成！`r`n")
+                } else {
+                    $txtLog.AppendText("`r`n部分影片因錯誤跳過（結束代碼：$exitCode），其餘檔案已儲存。完成！`r`n")
+                }
+                $txtLog.ScrollToCaret()
+                $timer.Stop()
+                $btnDownload.Enabled = $true
+                $btnStop.Enabled = $false
+                Clear-YtDlpEvents
+                $global:downloadProcess.Dispose()
+                $global:downloadProcess = $null
+                $global:processExited = $false
+                $global:exitTicksRemaining = 0
             }
-            $txtLog.ScrollToCaret()
-            $timer.Stop()
-            $btnDownload.Enabled = $true
-            $btnStop.Enabled = $false
-            $global:downloadProcess.Dispose()
-            $global:downloadProcess = $null
-            $global:processExited = $false
         }
     }
 })
@@ -216,18 +233,19 @@ $timer.Add_Tick({
 # --- 停止按鈕事件 ---
 $btnStop.Add_Click({
     if ($global:downloadProcess -ne $null -and !$global:downloadProcess.HasExited) {
-        $global:downloadProcess.Kill()
+        Stop-YtDlpProcess -Process $global:downloadProcess
         $global:processExited = $true
         $txtLog.AppendText("`r`n下載已被使用者停止。`r`n")
         $txtLog.ScrollToCaret()
         $timer.Stop()
         $btnDownload.Enabled = $true
         $btnStop.Enabled = $false
+        Clear-YtDlpEvents
         # 等待一下確保進程完全終止
-        $global:downloadProcess.WaitForExit(1000)
         $global:downloadProcess.Dispose()
         $global:downloadProcess = $null
         $global:processExited = $false
+        $global:exitTicksRemaining = 0
     }
 })
 
@@ -238,6 +256,9 @@ $btnDownload.Add_Click({
     $btnStop.Enabled = $true
     $txtLog.Clear()
     $global:processExited = $false
+    $global:exitTicksRemaining = 0
+    $global:detectedExitCode = $null
+    Clear-YtDlpEvents
 
     $url = $txtURL.Text.Trim()
     if (-not $url) {
@@ -248,11 +269,19 @@ $btnDownload.Add_Click({
     }
 
     # 構建參數
-    $commonParams = @("--ignore-errors", "--js-runtimes", "deno")
+    $commonParams = @("--ignore-errors")
+    if (Get-Command deno -ErrorAction SilentlyContinue) {
+        $commonParams += @("--js-runtimes", "deno")
+    } else {
+        $global:logQueue.Enqueue("提示：未偵測到 deno，已略過 --js-runtimes deno。若下載失敗，請先安裝 Deno。`r`n")
+    }
 
     $sslParam = if ($chkSSL.Checked) { @("--no-check-certificate") } else { @() }
     $embedParams = if ($chkEmbed.Checked) { @("--embed-thumbnail", "--no-write-thumbnail", "--embed-metadata") } else { @() }
     $writeParams = if ($chkDirectWrite.Checked) { @("--no-part") } else { @() }
+    $archiveParams = if ($chkArchive.Checked) { @("--download-archive", (Join-Path $scriptDir "downloaded.txt")) } else { @() }
+    # Bilibili 對沒有 Range 的全段請求會回 HTTP 567，改用分段下載
+    $chunkParams = if ($url -match '(?i)bilibili\.com|b23\.tv') { @("--http-chunk-size", "10M") } else { @() }
     
     $threads = $numThreads.Value
     $threadParams = if ($threads -gt 0) { @("-N", $threads.ToString()) } else { @() }
@@ -261,7 +290,7 @@ $btnDownload.Add_Click({
     $format = $cmbFormat.SelectedItem
 
     # 動態輸出模板
-    if ($url -match "list=") {
+    if ($url -match '([?&]list=|/list/)') {
         if ($mode -eq "音訊") {
             $output = "OST/%(playlist_title)s/%(playlist_index)02d - %(title)s.%(ext)s"
         } else {
@@ -276,36 +305,40 @@ $btnDownload.Add_Click({
     }
 
     if ($mode -eq "音訊") {
-        $args = @(
+        $dlArgs = @(
             $url,
             "-f", "bestaudio",
             "-x", "--audio-format", $format,
             "--audio-quality", "0"
         )
     } else {
-        $args = @(
+        $dlArgs = @(
             $url,
             "-f", "bestvideo+bestaudio/best",
             "--merge-output-format", $format
         )
         $subLang = $txtSub.Text.Trim()
         if ($subLang) {
-            $args += "--sub-langs"
-            $args += $subLang
-            $args += "--embed-subs"
+            $dlArgs += "--sub-langs"
+            $dlArgs += $subLang
+            $dlArgs += "--embed-subs"
         }
     }
 
-    $args += $sslParam
-    $args += $threadParams
-    $args += $embedParams
-    $args += $writeParams
-    $args += $commonParams
-    $args += "-o"
-    $args += $output
+    $dlArgs += $sslParam
+    $dlArgs += $threadParams
+    $dlArgs += $embedParams
+    $dlArgs += $writeParams
+    $dlArgs += $archiveParams
+    $dlArgs += $chunkParams
+    $dlArgs += $commonParams
+    $dlArgs += "--paths"
+    $dlArgs += "home:$scriptDir"
+    $dlArgs += "-o"
+    $dlArgs += $output
 
     # 記錄命令
-    $command = "& '$ytdlp' " + ($args -join ' ')
+    $command = "& '$ytdlp' " + ($dlArgs -join ' ')
     $global:logQueue.Enqueue("執行命令：`r`n$command`r`n`r`n")
 
     # 建立背景進程
@@ -313,7 +346,7 @@ $btnDownload.Add_Click({
     $global:downloadProcess.StartInfo.FileName = $ytdlp
 
     # 將含空格的參數加上雙引號
-    $escapedArgs = foreach ($arg in $args) {
+    $escapedArgs = foreach ($arg in $dlArgs) {
         if ($arg -match '\s') { '"' + $arg + '"' } else { $arg }
     }
     $global:downloadProcess.StartInfo.Arguments = $escapedArgs -join ' '
@@ -331,12 +364,12 @@ $btnDownload.Add_Click({
     $global:downloadProcess.BeginErrorReadLine()
 
     # 將輸出/錯誤加入佇列
-    $outEvent = Register-ObjectEvent -InputObject $global:downloadProcess -EventName OutputDataReceived -Action {
+    $global:outEvent = Register-ObjectEvent -InputObject $global:downloadProcess -EventName OutputDataReceived -Action {
         if (-not [string]::IsNullOrEmpty($EventArgs.Data)) {
             $global:logQueue.Enqueue($EventArgs.Data + "`r`n")
         }
     }
-    $errEvent = Register-ObjectEvent -InputObject $global:downloadProcess -EventName ErrorDataReceived -Action {
+    $global:errEvent = Register-ObjectEvent -InputObject $global:downloadProcess -EventName ErrorDataReceived -Action {
         if (-not [string]::IsNullOrEmpty($EventArgs.Data)) {
             $global:logQueue.Enqueue("錯誤: " + $EventArgs.Data + "`r`n")
         }
@@ -348,13 +381,21 @@ $form.Add_FormClosed({
     $timer.Stop()
     $timer.Dispose()
     if ($global:downloadProcess -ne $null -and !$global:downloadProcess.HasExited) {
-        $global:downloadProcess.Kill()
-        $global:downloadProcess.Dispose()
+        Stop-YtDlpProcess -Process $global:downloadProcess
     }
-    Get-EventSubscriber | Unregister-Event -Force -ErrorAction SilentlyContinue
+    if ($global:downloadProcess -ne $null) {
+        $global:downloadProcess.Dispose()
+        $global:downloadProcess = $null
+    }
+    Clear-YtDlpEvents
+    try { Get-EventSubscriber | Unregister-Event -Force -ErrorAction SilentlyContinue } catch { }
     Remove-Variable downloadProcess -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable logQueue -Scope Global -ErrorAction SilentlyContinue
     Remove-Variable processExited -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable exitTicksRemaining -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable detectedExitCode -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable outEvent -Scope Global -ErrorAction SilentlyContinue
+    Remove-Variable errEvent -Scope Global -ErrorAction SilentlyContinue
 })
 
 # --- 顯示視窗 ---
